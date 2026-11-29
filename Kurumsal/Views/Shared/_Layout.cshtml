@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -41,7 +42,15 @@
                     <li class="nav-item"><a class="nav-link nav2" asp-controller="Ana" asp-action="Fiyat">Fiyatlar</a></li>
                     <li class="nav-item"><a class="nav-link nav2" asp-controller="Ana" asp-action="Iletisim">İletişim</a></li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                        <a asp-controller="Ana" asp-action="Iletisim" class="btn btn-primary btn-sm-custom w-100">Get Started</a>
+                        @if (ViewBag.Giris == "basarili")
+                        {
+                            <a asp-controller="Ana" asp-action="Login" class="btn btn-primary btn-sm-custom w-100">Hosşgeldiniz</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-sm-custom w-100">Giriş Yap</a>
+                        }
+
                     </li>
                 </ul>
             </div>

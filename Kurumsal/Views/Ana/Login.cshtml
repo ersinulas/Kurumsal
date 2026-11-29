@@ -1,0 +1,411 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Giriş Yap / Kayıt Ol";
+    // Controller'dan gelebilecek durumlara göre varsayılan görünümü belirler: "login", "register", "verify"
+    string activeView = ViewBag.ActiveView ?? "login";
+}
+
+<style>
+    /* Doğrulama Kodu Kutuları İçin Özel Stil */
+    .otp-input {
+        width: 48px;
+        height: 54px;
+        font-size: 1.35rem;
+        font-weight: 700;
+        text-align: center;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        background-color: #f8fafc;
+        transition: all 0.2s ease;
+    }
+
+        .otp-input:focus {
+            border-color: var(--bs-primary, #0d6efd);
+            background-color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+            outline: none;
+        }
+
+    /* Kart içi yumuşak geçiş animasyonu */
+    .auth-step {
+        animation: fadeInStep 0.3s ease-in-out;
+    }
+
+    @@keyframes fadeInStep {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<header class="page-header">
+    <div class="container">
+        <h1 class="mb-3" id="pageHeaderTitle">Welcome Back</h1>
+        <div class="breadcrumb-custom">
+            <a href="/">Home</a> <span>/</span> <span class="active" id="pageBreadcrumb">Login</span>
+        </div>
+    </div>
+</header>
+
+<!-- AUTH SECTION -->
+<section class="section">
+    <div class="container">
+        <div class="row g-5 align-items-stretch justify-content-center">
+
+            <!-- SOL TARAF: DİNAMİK FORM KARTI (GİRİŞ / KAYIT / DOĞRULAMA) -->
+            <div class="col-lg-6 reveal">
+                <div class="card-premium h-100 p-4 p-md-5">
+
+                    @if (ViewBag.Hata != null)
+                    {
+                        <div class="alert alert-danger d-flex align-items-center gap-2 small py-2 mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>@ViewBag.Hata</div>
+                        </div>
+                    }
+
+                    <!-- ==========================================
+                         1. ADIM: GİRİŞ FORMU (LOGIN)
+                    =========================================== -->
+                    <div id="step-login" class="auth-step @(activeView == "login" ? "" : "d-none")">
+                        <span class="eyebrow">Client Portal</span>
+                        <h2 class="section-title mb-2">Sign in to your account</h2>
+                        <p class="text-slate mb-4">Access your projects, invoices, and real-time analytics dashboard.</p>
+
+                        <form asp-action="Login" asp-controller="Ana" method="post" id="loginForm">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="loginEmail">Work Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-envelope text-slate"></i></span>
+                                        <input type="email" class="form-control border-start-0 ps-0" id="loginEmail" name="email" placeholder="name@company.com" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label mb-0" for="loginPassword">Password</label>
+                                        <a href="/Account/ForgotPassword" class="small text-primary-custom fw-semibold text-decoration-none">Forgot password?</a>
+                                    </div>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-lock text-slate"></i></span>
+                                        <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="loginPassword" name="password" placeholder="••••••••" required>
+                                        <button class="btn btn-outline-secondary border-start-0 bg-soft text-slate toggle-pwd" type="button" data-target="loginPassword">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="rememberMe" name="RememberMe">
+                                        <label class="form-check-label small text-slate" for="rememberMe">
+                                            Keep me signed in for 30 days
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg-custom w-100">
+                                        Continue with Email <i class="bi bi-arrow-right ms-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- SOSYAL GİRİŞ AYIRICI -->
+                        <div class="position-relative my-4 text-center">
+                            <hr class="text-slate opacity-25">
+                            <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 small text-slate">or continue with</span>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <button type="button" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+                                    <i class="bi bi-google"></i> <span class="small fw-semibold">Google</span>
+                                </button>
+                            </div>
+                            <div class="col-sm-6">
+                                <button type="button" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+                                    <i class="bi bi-microsoft"></i> <span class="small fw-semibold">Microsoft SSO</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-center small text-slate mt-4 mb-0">
+                            Don't have an account yet?
+                            <a href="javascript:void(0)" onclick="switchAuthCard('register')" class="text-primary-custom fw-semibold text-decoration-none">Request access</a>
+                        </p>
+                    </div>
+
+                    <!-- ==========================================
+                         2. ADIM: E-POSTA DOĞRULAMA KODU EKRANI (OTP)
+                    =========================================== -->
+                    <div id="step-verify" class="auth-step @(activeView == "verify" ? "" : "d-none")">
+                        <button type="button" onclick="switchAuthCard('login')" class="btn btn-link text-slate p-0 text-decoration-none small mb-3 d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-arrow-left"></i> Back to login
+                        </button>
+
+                        <div class="mb-3">
+                            <span class="eyebrow">Two-Step Verification</span>
+                            <h2 class="section-title mb-2">Check your email</h2>
+                            <p class="text-slate mb-4">
+                                We sent a 6-digit verification code to <strong class="text-dark" id="displayTargetEmail">@(ViewBag.UserEmail ?? "name@company.com")</strong>. Enter the code below to continue.
+                            </p>
+                        </div>
+
+                        <form asp-action="VerifyCode" asp-controller="Ana" method="post" id="verifyForm">
+                            <input type="hidden" name="email" id="verifyHiddenEmail" value="@ViewBag.UserEmail" />
+                            <input type="hidden" name="verificationCode" id="fullVerificationCode" />
+
+                            <div class="d-flex justify-content-between gap-2 my-4" id="otpContainer">
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg-custom w-100">
+                                    Verify &amp; Sign In <i class="bi bi-shield-check ms-1"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <p class="small text-slate mb-1">Didn't receive the email? Check your spam folder.</p>
+                            <button type="button" id="resendCodeBtn" class="btn btn-link btn-sm text-primary-custom fw-semibold text-decoration-none p-0">
+                                Resend verification code
+                            </button>
+                            <span id="resendTimer" class="small text-slate d-none"></span>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================
+                         3. ADIM: KAYIT OLMA FORMU (REGISTER)
+                    =========================================== -->
+                    <div id="step-register" class="auth-step @(activeView == "register" ? "" : "d-none")">
+                        <span class="eyebrow">Create Workspace</span>
+                        <h2 class="section-title mb-2">Request portal access</h2>
+                        <p class="text-slate mb-4">Set up your client account to manage projects and collaborate with our team.</p>
+
+                        <form asp-action="Register" asp-controller="Ana" method="post" id="registerForm">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="regFirstName">First Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-person text-slate"></i></span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="regFirstName" name="firstName" placeholder="Ahmet" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="regLastName">Last Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-person text-slate"></i></span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="regLastName" name="lastName" placeholder="Yılmaz" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="regEmail">Work Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-envelope text-slate"></i></span>
+                                        <input type="email" class="form-control border-start-0 ps-0" id="regEmail" name="email" placeholder="name@company.com" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="regCompany">Company Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-building text-slate"></i></span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="regCompany" name="companyName" placeholder="Acme Corp." required>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="regPassword">Create Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-lock text-slate"></i></span>
+                                        <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="regPassword" name="password" placeholder="Min. 8 characters" minlength="8" required>
+                                        <button class="btn btn-outline-secondary border-start-0 bg-soft text-slate toggle-pwd" type="button" data-target="regPassword">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+                                        <label class="form-check-label small text-slate" for="acceptTerms">
+                                            I agree to the <a href="#" class="text-primary-custom text-decoration-none">Terms of Service</a> and <a href="#" class="text-primary-custom text-decoration-none">Privacy Policy</a>.
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg-custom w-100">
+                                        Create Account <i class="bi bi-arrow-right ms-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <p class="text-center small text-slate mt-4 mb-0">
+                            Already have an account?
+                            <a href="javascript:void(0)" onclick="switchAuthCard('login')" class="text-primary-custom fw-semibold text-decoration-none">Sign in</a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SAĞ TARAF: BİLGİLENDİRME VE GÜVEN KARTI -->
+            <div class="col-lg-5 reveal">
+                <div class="widget bg-gradient-dark text-white border-0 h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="icon-box icon-box-white mb-4"><i class="bi bi-shield-lock"></i></div>
+                        <span class="eyebrow text-white-50">Nexora Workspace</span>
+                        <h3 class="text-white mb-3">Manage your digital products in one place</h3>
+                        <p class="text-white-50 mb-4">Track active sprints, review UI/UX prototypes, approve deliverables, and collaborate directly with your dedicated engineering team.</p>
+
+                        <ul class="widget-link-list" style="--n-border: rgba(255,255,255,0.1);">
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> Real-time Sprint Tracking</span>
+                            </li>
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> Direct Slack &amp; Ticket Sync</span>
+                            </li>
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> Automated Billing &amp; NDAs</span>
+                            </li>
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> Enterprise SOC2 Security</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box icon-box-primary flex-shrink-0"><i class="bi bi-headset"></i></div>
+                            <div>
+                                <h6 class="text-white mb-0">Need login assistance?</h6>
+                                <small class="text-white-50">Contact support at <a href="mailto:hello@nexora.com" class="text-white text-decoration-underline">hello@nexora.com</a></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    // 1. KART İÇİ EKRAN DEĞİŞTİRME FONKSİYONU (Login <-> Register <-> Verify)
+    function switchAuthCard(step, email = null) {
+        const steps = ['login', 'register', 'verify'];
+        steps.forEach(s => {
+            const el = document.getElementById('step-' + s);
+            if (el) el.classList.add('d-none');
+        });
+
+        const targetEl = document.getElementById('step-' + step);
+        if (targetEl) targetEl.classList.remove('d-none');
+
+        // Üst başlık ve breadcrumb güncelleme
+        const headerTitle = document.getElementById('pageHeaderTitle');
+        const breadcrumb = document.getElementById('pageBreadcrumb');
+
+        if (step === 'login') {
+            headerTitle.textContent = 'Welcome Back';
+            breadcrumb.textContent = 'Login';
+        } else if (step === 'register') {
+            headerTitle.textContent = 'Create an Account';
+            breadcrumb.textContent = 'Register';
+        } else if (step === 'verify') {
+            headerTitle.textContent = 'Verify Your Identity';
+            breadcrumb.textContent = 'Verification';
+            if (email) {
+                document.getElementById('displayTargetEmail').textContent = email;
+                document.getElementById('verifyHiddenEmail').value = email;
+            }
+            // İlk kod kutusuna odaklan
+            setTimeout(() => document.querySelector('.otp-input')?.focus(), 100);
+        }
+    }
+
+    // 2. ŞİFRE GÖSTER / GİZLE (Hem Login hem Register için)
+    document.querySelectorAll('.toggle-pwd').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const input = document.getElementById(this.getAttribute('data-target'));
+            const icon = this.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    });
+
+    // 3. 6 HANELİ DOĞRULAMA KODU (OTP) KUTU YÖNETİMİ
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const hiddenCodeInput = document.getElementById('fullVerificationCode');
+
+    function updateHiddenOtp() {
+        let code = '';
+        otpInputs.forEach(input => code += input.value);
+        if (hiddenCodeInput) hiddenCodeInput.value = code;
+    }
+
+    otpInputs.forEach((input, index) => {
+        // Sadece rakam girişi ve otomatik sonraki kutuya geçiş
+        input.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+            if (e.target.value && index < otpInputs.length - 1) {
+                otpInputs[index + 1].focus();
+            }
+            updateHiddenOtp();
+        });
+
+        // Backspace ile önceki kutuya geçiş
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                otpInputs[index - 1].focus();
+            }
+        });
+
+        // Kopyala-Yapıştır (Paste) desteği
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pastedData = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+            pastedData.split('').forEach((char, i) => {
+                if (otpInputs[i]) otpInputs[i].value = char;
+            });
+            updateHiddenOtp();
+            const nextFocus = Math.min(pastedData.length, otpInputs.length - 1);
+            otpInputs[nextFocus].focus();
+        });
+    });
+
+    // 4. OPSİYONEL: AJAX İLE DOĞRULAMA EKRANINA GEÇİŞ ÖRNEĞİ
+    // Eğer Controller'dan normal Post yerine AJAX ile kod ekranını açmak isterseniz bu bloğu aktif edebilirsiniz:
+    /*
+    document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const emailVal = document.getElementById('loginEmail').value;
+        // Fetch ile /Ana/Login endpoint'ine istek atıp başarılı dönerse:
+        switchAuthCard('verify', emailVal);
+    });
+    */
+</script>
