@@ -84,8 +84,8 @@ namespace Kurumsal.Controllers
                 HttpContext.Session.SetInt32("GeciciId", k.id);
                 HttpContext.Session.SetInt32("kod", k.kod);
                 HttpContext.Session.SetString("mail", k.mail);
-                ViewBag.Sonuc = "basarili";
-                return RedirectToAction("Profil");
+                TempData["ActiveView"] = "verify";
+                return RedirectToAction("Kayit");
             }
             else
             {
@@ -94,6 +94,32 @@ namespace Kurumsal.Controllers
             }
            
            
+        }
+        [HttpPost]
+        public IActionResult KodKontrol(string kod1,string kod2,string kod3,string kod4,string kod5, string kod6)
+        {
+            var kod = kod1 + kod2+kod3+kod4+kod5+kod6;
+            int kodu = Convert.ToInt32(kod);
+            int? kulid = HttpContext.Session.GetInt32("GeciciId");
+            var kontrol = db.Kullanicilars.FirstOrDefault(x => x.id == kulid && x.kod == kodu);
+            if (kontrol != null)
+            {
+                kontrol.durum = true;
+                db.SaveChanges();
+                return RedirectToAction("Profil");
+            }
+            else
+            {
+                
+                TempData["ActiveView"] = "verify";
+                return RedirectToAction("Kayit");
+            }
+
+        }
+        [HttpGet]
+        public IActionResult Profil()
+        {
+            return View();
         }
        
     }

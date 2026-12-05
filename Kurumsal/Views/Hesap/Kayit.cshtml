@@ -2,8 +2,9 @@
     Layout = "_Layout";
     ViewData["Title"] = "Giriş Yap / Kayıt Ol";
     // Controller'dan gelebilecek durumlara göre varsayılan görünümü belirler: "login", "register", "verify"
-    string activeView = ViewBag.ActiveView ?? "login";
+    string activeView = TempData["ActiveView"]?.ToString() ?? "login";
 }
+
 
 <style>
     /* Doğrulama Kodu Kutuları İçin Özel Stil */
@@ -160,17 +161,17 @@
                             </p>
                         </div>
 
-                        <form asp-action="VerifyCode" asp-controller="Ana" method="post" id="verifyForm">
+                        <form asp-action="Kodkontrol" asp-controller="Hesap" method="post" id="verifyForm">
                             <input type="hidden" name="email" id="verifyHiddenEmail" value="@ViewBag.UserEmail" />
                             <input type="hidden" name="verificationCode" id="fullVerificationCode" />
 
                             <div class="d-flex justify-content-between gap-2 my-4" id="otpContainer">
-                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
-                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
-                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
-                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
-                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
-                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required name="kod1">
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required name="kod2">
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required name="kod3">
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required name="kod4">
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required name="kod5">
+                                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" required name="kod6">
                             </div>
 
                             <div class="col-12 mt-4">
@@ -277,96 +278,67 @@
 </section>
 
 <script>
-    // 1. KART İÇİ EKRAN DEĞİŞTİRME FONKSİYONU (Giriş <-> Kayıt <-> Doğrulama)
-    function switchAuthCard(step, email = null) {
-        const steps = ['login', 'register', 'verify'];
-        steps.forEach(s => {
-            const el = document.getElementById('step-' + s);
-            if (el) el.classList.add('d-none');
+    const stepTitles = {
+        login: ['Tekrar Hoş Geldiniz', 'Giriş Yap'],
+        register: ['Hesap Oluştur', 'Kayıt Ol'],
+        verify: ['Kimliğinizi Doğrulayın', 'Doğrulama']
+    };
+
+    function switchAuthCard(step) {
+        const target = stepTitles[step] ? step : 'login';
+
+        document.querySelectorAll('.auth-step').forEach(el => {
+            el.classList.toggle('d-none', el.id !== `step-${target}`);
         });
 
-        const targetEl = document.getElementById('step-' + step);
-        if (targetEl) targetEl.classList.remove('d-none');
+        document.getElementById('pageHeaderTitle').textContent = stepTitles[target][0];
+        document.getElementById('pageBreadcrumb').textContent = stepTitles[target][1];
 
-        // Üst başlık ve breadcrumb güncelleme
-        const headerTitle = document.getElementById('pageHeaderTitle');
-        const breadcrumb = document.getElementById('pageBreadcrumb');
-
-        if (step === 'login') {
-            headerTitle.textContent = 'Tekrar Hoş Geldiniz';
-            breadcrumb.textContent = 'Giriş Yap';
-        } else if (step === 'register') {
-            headerTitle.textContent = 'Hesap Oluştur';
-            breadcrumb.textContent = 'Kayıt Ol';
-        } else if (step === 'verify') {
-            headerTitle.textContent = 'Kimliğinizi Doğrulayın';
-            breadcrumb.textContent = 'Doğrulama';
-            if (email) {
-                document.getElementById('displayTargetEmail').textContent = email;
-                document.getElementById('verifyHiddenEmail').value = email;
-            }
-            // İlk kod kutusuna odaklan
+        if (target === 'verify') {
             setTimeout(() => document.querySelector('.otp-input')?.focus(), 100);
         }
     }
 
-    // Sayfa ilk yüklendiğinde activeView değerine göre başlıkları senkronize et
-    document.addEventListener('DOMContentLoaded', () => {
-        switchAuthCard('@activeView');
-    });
-
-    // 2. ŞİFRE GÖSTER / GİZLE (Hem Giriş hem Kayıt için)
+    // Şifre göster / gizle
     document.querySelectorAll('.toggle-pwd').forEach(btn => {
-        btn.addEventListener('click', function () {
-            const input = document.getElementById(this.getAttribute('data-target'));
-            const icon = this.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('bi-eye', 'bi-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('bi-eye-slash', 'bi-eye');
-            }
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const icon = btn.querySelector('i');
+            const show = input.type === 'password';
+
+            input.type = show ? 'text' : 'password';
+            icon.classList.toggle('bi-eye', !show);
+            icon.classList.toggle('bi-eye-slash', show);
         });
     });
 
-    // 3. 6 HANELİ DOĞRULAMA KODU (OTP) KUTU YÖNETİMİ
-    const otpInputs = document.querySelectorAll('.otp-input');
-    const hiddenCodeInput = document.getElementById('fullVerificationCode');
+    // 6 haneli doğrulama kodu kutuları
+    const otpInputs = [...document.querySelectorAll('.otp-input')];
+    const hiddenCode = document.getElementById('fullVerificationCode');
 
-    function updateHiddenOtp() {
-        let code = '';
-        otpInputs.forEach(input => code += input.value);
-        if (hiddenCodeInput) hiddenCodeInput.value = code;
-    }
+    const syncOtp = () => {
+        if (hiddenCode) hiddenCode.value = otpInputs.map(i => i.value).join('');
+    };
 
-    otpInputs.forEach((input, index) => {
-        // Sadece rakam girişi ve otomatik sonraki kutuya geçiş
-        input.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[^0-9]/g, '');
-            if (e.target.value && index < otpInputs.length - 1) {
-                otpInputs[index + 1].focus();
-            }
-            updateHiddenOtp();
+    otpInputs.forEach((input, i) => {
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '').slice(0, 1);
+            if (input.value && i < otpInputs.length - 1) otpInputs[i + 1].focus();
+            syncOtp();
         });
 
-        // Backspace ile önceki kutuya geçiş
         input.addEventListener('keydown', (e) => {
-            if (e.key === 'Backspace' && !e.target.value && index > 0) {
-                otpInputs[index - 1].focus();
-            }
+            if (e.key === 'Backspace' && !input.value && i > 0) otpInputs[i - 1].focus();
         });
 
-        // Kopyala-Yapıştır (Paste) desteği
         input.addEventListener('paste', (e) => {
             e.preventDefault();
-            const pastedData = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 6);
-            pastedData.split('').forEach((char, i) => {
-                if (otpInputs[i]) otpInputs[i].value = char;
-            });
-            updateHiddenOtp();
-            const nextFocus = Math.min(pastedData.length, otpInputs.length - 1);
-            otpInputs[nextFocus].focus();
+            const digits = (e.clipboardData || window.clipboardData)
+                .getData('text').replace(/\D/g, '').slice(0, 6);
+
+            otpInputs.forEach((el, idx) => el.value = digits[idx] || '');
+            syncOtp();
+            if (digits.length) otpInputs[Math.min(digits.length, 5)].focus();
         });
     });
 </script>

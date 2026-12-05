@@ -1,0 +1,241 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Profil ve Ayarlar";
+    // Controller'dan "about", "contact" veya "security" gelebilir
+    string activeTab = TempData["ActiveProfileTab"]?.ToString() ?? "about";
+}
+
+<style>
+    .profile-tab-card {
+        cursor: pointer;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        background-color: #fff;
+    }
+
+        .profile-tab-card:hover {
+            border-color: var(--bs-primary, #0d6efd);
+            transform: translateY(-2px);
+        }
+
+        .profile-tab-card.active {
+            border-color: var(--bs-primary, #0d6efd);
+            background-color: #f8fafc;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+        }
+
+    .profile-panel {
+        animation: fadeInProfile 0.3s ease-in-out;
+    }
+
+    @@keyframes fadeInProfile {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<header class="page-header">
+    <div class="container">
+        <h1 class="mb-3" id="profileHeaderTitle">Profil ve Ayarlar</h1>
+        <div class="breadcrumb-custom">
+            <a href="/">Ana Sayfa</a> <span>/</span> <span class="active" id="profileBreadcrumb">Hakkımızda</span>
+        </div>
+    </div>
+</header>
+
+<!-- PROFILE SECTION -->
+<section class="section">
+    <div class="container">
+        <div class="row g-5 align-items-stretch justify-content-center">
+
+            <!-- SOL TARAF: SEÇİLEBİLİR KARTLAR + DÜZENLEME ALANI -->
+            <div class="col-lg-7 reveal">
+                <div class="card-premium h-100 p-4 p-md-5">
+
+                    @if (TempData["Basari"] != null)
+                    {
+                        <div class="alert alert-success d-flex align-items-center gap-2 small py-2 mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <div>@TempData["Basari"]</div>
+                        </div>
+                    }
+
+                    @if (TempData["Hata"] != null)
+                    {
+                        <div class="alert alert-danger d-flex align-items-center gap-2 small py-2 mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>@TempData["Hata"]</div>
+                        </div>
+                    }
+
+                    <span class="eyebrow">Yönetim Paneli</span>
+                    <h2 class="section-title mb-2">İçerik ve hesap bilgileri</h2>
+                    <p class="text-slate mb-4">Düzenlemek istediğiniz alanı seçin.</p>
+
+                    <!-- TIKLANABİLİR KART SEÇİCİLER -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="profile-tab-card p-3 h-100 @(activeTab == "about" ? "active" : "")" data-tab="about" onclick="switchProfileTab('about')">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-box icon-box-primary flex-shrink-0"><i class="bi bi-building"></i></div>
+                                    <div>
+                                        <h6 class="mb-1">Hakkımızda</h6>
+                                        <small class="text-slate d-block">Kurum tanıtım ve vizyon metni</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="profile-tab-card p-3 h-100 @(activeTab == "contact" ? "active" : "")" data-tab="contact" onclick="switchProfileTab('contact')">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-box icon-box-primary flex-shrink-0"><i class="bi bi-telephone"></i></div>
+                                    <div>
+                                        <h6 class="mb-1">İletişim Bilgileri</h6>
+                                        <small class="text-slate d-block">E-posta, telefon ve adres</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="text-slate opacity-25 my-4">
+
+                    <!-- ==========================================
+                         1. KART PANELİ: HAKKIMIZDA DÜZENLEME
+                    =========================================== -->
+                    <div id="panel-about" class="profile-panel @(activeTab == "about" ? "" : "d-none")">
+                        <h5 class="mb-3">Hakkımızda Bilgilerini Düzenle</h5>
+
+                        <form asp-action="HakkimizdaGuncelle" asp-controller="Hesap" method="post">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="aboutTitle">Başlık</label>
+                                    <input type="text" class="form-control" id="aboutTitle" name="Baslik" value="@(ViewBag.HakkimizdaBaslik ?? "Nexora Çalışma Alanı")" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="aboutSummary">Kısa Özet</label>
+                                    <input type="text" class="form-control" id="aboutSummary" name="Ozet" value="@(ViewBag.HakkimizdaOzet ?? "Dijital ürünlerinizi tek yerden yönetin.")" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="aboutDescription">Detaylı Açıklama</label>
+                                    <textarea class="form-control" id="aboutDescription" name="Aciklama" rows="4" required>@(ViewBag.HakkimizdaAciklama ?? "")</textarea>
+                                </div>
+
+                                <div class="col-12 mt-3">
+                                    <button type="submit" class="btn btn-primary btn-lg-custom w-100">
+                                        Hakkımızda Bilgilerini Kaydet <i class="bi bi-check2 ms-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ==========================================
+                         2. KART PANELİ: İLETİŞİM BİLGİLERİ DÜZENLEME
+                    =========================================== -->
+                    <div id="panel-contact" class="profile-panel @(activeTab == "contact" ? "" : "d-none")">
+                        <h5 class="mb-3">İletişim Bilgilerini Düzenle</h5>
+
+                        <form asp-action="IletisimGuncelle" asp-controller="Hesap" method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="contactEmail">E-posta Adresi</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-envelope text-slate"></i></span>
+                                        <input type="email" class="form-control border-start-0 ps-0" id="contactEmail" name="Email" value="@(ViewBag.IletisimEmail ?? "hello@nexora.com")" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="contactPhone">Telefon</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-soft border-end-0"><i class="bi bi-telephone text-slate"></i></span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="contactPhone" name="Telefon" value="@(ViewBag.IletisimTelefon ?? "")" placeholder="+90 (212) 000 00 00">
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="contactAddress">Adres</label>
+                                    <textarea class="form-control" id="contactAddress" name="Adres" rows="3" placeholder="Açık adres bilgisi">@(ViewBag.IletisimAdres ?? "")</textarea>
+                                </div>
+
+                                <div class="col-12 mt-3">
+                                    <button type="submit" class="btn btn-primary btn-lg-custom w-100">
+                                        İletişim Bilgilerini Kaydet <i class="bi bi-check2 ms-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SAĞ TARAF: HESAP ÖZETİ VE ÇIKIŞ KARTI -->
+            <div class="col-lg-4 reveal">
+                <div class="widget bg-gradient-dark text-white border-0 h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="icon-box icon-box-white mb-4"><i class="bi bi-person-check"></i></div>
+                        <span class="eyebrow text-white-50">Aktif Oturum</span>
+                        <h3 class="text-white mb-2">@(ViewBag.KullaniciAd ?? "Kullanıcı Hesabı")</h3>
+                        <p class="text-white-50 small mb-4">@(ViewBag.KullaniciMail ?? "adiniz@sirket.com")</p>
+
+                        <ul class="widget-link-list" style="--n-border: rgba(255,255,255,0.1);">
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> Hakkımızda Kartı</span>
+                            </li>
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> İletişim Bilgileri Kartı</span>
+                            </li>
+                            <li style="border-color: rgba(255,255,255,0.1); color:#fff;">
+                                <span><i class="bi bi-check-circle-fill text-success me-2"></i> Anlık Güncelleme Desteği</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-4 pt-4" style="border-top: 1px solid rgba(255,255,255,0.1);">
+                        <form asp-action="Cikis" asp-controller="Hesap" method="post">
+                            <button type="submit" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Çıkış Yap</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    const profileTabs = {
+        about: 'Hakkımızda',
+        contact: 'İletişim Bilgileri'
+    };
+
+    function switchProfileTab(tab) {
+        const active = profileTabs[tab] ? tab : 'about';
+
+        document.querySelectorAll('.profile-tab-card').forEach(card => {
+            card.classList.toggle('active', card.dataset.tab === active);
+        });
+
+        document.querySelectorAll('.profile-panel').forEach(panel => {
+            panel.classList.toggle('d-none', panel.id !== `panel-${active}`);
+        });
+
+        document.getElementById('profileBreadcrumb').textContent = profileTabs[active];
+    }
+</script>
