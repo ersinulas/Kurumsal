@@ -1,11 +1,15 @@
-﻿@{
+﻿
+
+
+@{
     Layout = "_Layout";
     ViewData["Title"] = "Profil ve Ayarlar";
     // Controller'dan "about", "contact" veya "security" gelebilir
     string activeTab = TempData["ActiveProfileTab"]?.ToString() ?? "about";
 }
-
+@model Kullanicilar;
 <style>
+
     .profile-tab-card {
         cursor: pointer;
         border: 1px solid #e2e8f0;
@@ -114,22 +118,22 @@
                     =========================================== -->
                     <div id="panel-about" class="profile-panel @(activeTab == "about" ? "" : "d-none")">
                         <h5 class="mb-3">Hakkımızda Bilgilerini Düzenle</h5>
-
+                       
                         <form asp-action="HakkimizdaGuncelle" asp-controller="Hesap" method="post">
                             <div class="row g-3">
                                 <div class="col-12">
                                     <label class="form-label" for="aboutTitle">Başlık</label>
-                                    <input type="text" class="form-control" id="aboutTitle" name="Baslik" value="@(ViewBag.HakkimizdaBaslik ?? "Nexora Çalışma Alanı")" required>
+                                    <input type="text" class="form-control" id="aboutTitle" name="Baslik" value="@Model.mail" required>
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label" for="aboutSummary">Kısa Özet</label>
-                                    <input type="text" class="form-control" id="aboutSummary" name="Ozet" value="@(ViewBag.HakkimizdaOzet ?? "Dijital ürünlerinizi tek yerden yönetin.")" required>
+                                    <input type="text" class="form-control" id="aboutSummary" name="Ozet" value="@Model.sifre" required>
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label" for="aboutDescription">Detaylı Açıklama</label>
-                                    <textarea class="form-control" id="aboutDescription" name="Aciklama" rows="4" required>@(ViewBag.HakkimizdaAciklama ?? "")</textarea>
+                                    <textarea class="form-control" id="aboutDescription" name="Aciklama" rows="4" required>@Model.durum</textarea>
                                 </div>
 
                                 <div class="col-12 mt-3">
@@ -153,7 +157,7 @@
                                     <label class="form-label" for="contactEmail">E-posta Adresi</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-soft border-end-0"><i class="bi bi-envelope text-slate"></i></span>
-                                        <input type="email" class="form-control border-start-0 ps-0" id="contactEmail" name="Email" value="@(ViewBag.IletisimEmail ?? "hello@nexora.com")" required>
+                                        <input type="email" class="form-control border-start-0 ps-0" id="contactEmail" name="Email" value="@Model.mail" required>
                                     </div>
                                 </div>
 

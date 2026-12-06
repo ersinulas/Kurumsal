@@ -119,8 +119,20 @@ namespace Kurumsal.Controllers
         [HttpGet]
         public IActionResult Profil()
         {
-            return View();
+            int id= HttpContext.Session.GetInt32("GeciciId") ?? 0;
+            if (id == 0)
+            {
+                return RedirectToAction("Kayit");
+            }
+            var bilgi = db.Kullanicilars.FirstOrDefault(x => x.id == id);
+            
+            return View(bilgi);
         }
-       
+        public IActionResult Cikis()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Kayit");
+        }
+
     }
 }
